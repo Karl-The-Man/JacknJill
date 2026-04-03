@@ -1,25 +1,12 @@
 {
-  "name": "jacknjill-static-replica",
-  "version": "1.0.0",
+  "name": "jacknjill",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
-  },
-  "dependencies": {
-    "lucide-react": "^0.511.0",
-    "next": "15.5.14",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
-  },
-  "devDependencies": {
-    "@types/node": "^22.14.1",
-    "@types/react": "^19.0.12",
-    "@types/react-dom": "^19.0.4",
-    "eslint": "^8.57.1",
-    "eslint-config-next": "15.5.14",
-    "typescript": "^5.8.2"
+    "bootstrap:web": "npm install --prefix apps/web",
+    "dev": "npm run dev --prefix apps/web",
+    "build": "npm run build --prefix apps/web",
+    "lint": "npm run lint --prefix apps/web",
+    "typecheck": "npm run typecheck --prefix apps/web",
+    "api:dev": "python3 -m uvicorn app.main:app --reload --app-dir apps/api"
   }
 }

@@ -1,36 +1,49 @@
-# Jack & Jill Team Tab Concept
+# JacknJill Agent Demo
 
-A small product concept built in Next.js that adds a Team tab to the Jack & Jill job card, giving candidates more context on who they’d work with and why the role could be a strong fit.
+JacknJill is now structured as a staged product repo instead of a single-file UI spike.
 
-![Team tab screenshot example 1](./public/jackandjill_tab.png)
+It keeps the original Team tab demo, but the shape now supports:
 
-## Why I built this
-
-After using Jack & Jill for a few days, I felt one high-leverage piece of context was missing from the job view: who the candidate would actually be working with.
-
-For ambitious candidates, team and founder quality are often a major part of the decision. This concept explores how that context could be surfaced directly inside the job card without sending users elsewhere.
+- `apps/web`: the Next.js product UI
+- `apps/api`: the FastAPI backend for candidate, jobs, research, recommendations, and conversations
+- `docs`: architecture, data model, and ADRs
+- `infra`: local dev infrastructure notes and Docker assets
+- `scripts`: bootstrap, seed, and OpenAPI client generation helpers
 
 ## What changed
 
-- Added a new **Team** tab to the job card
-- Shows relevant founders / team members
-- Adds short, decision-oriented context on why the team is strong
-- Keeps the interaction inside the existing job browsing flow
-
-## Stack
-
-- Next.js
-- TypeScript
-- Tailwind CSS
+- Moved the Next app into `apps/web`
+- Split the old dashboard monolith into feature and domain modules
+- Added a single `useAgentSession` hook as the frontend integration seam
+- Added a FastAPI backend scaffold under `apps/api`
+- Added docs, Docker Compose, env defaults, and repo-level dev scripts
 
 ## Run locally
 
+### Web only
+
 ```bash
-npm install
-npm run dev
+npm install --prefix apps/web
+npm run dev --prefix apps/web
 ```
 
-## More examples
+### API only
 
-![Team tab screenshot example 2](./public/plato_tab.png)
-![Team tab screenshot example 3](./public/uplane_tab.png)
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e apps/api
+uvicorn app.main:app --reload --app-dir apps/api
+```
+
+### Full stack with Postgres
+
+```bash
+docker compose up --build
+```
+
+## Key docs
+
+- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)
+- [`docs/DATA_MODEL.md`](./docs/DATA_MODEL.md)
+- [`docs/ADR/0001-staged-repo-split-and-sse.md`](./docs/ADR/0001-staged-repo-split-and-sse.md)

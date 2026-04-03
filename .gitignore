@@ -1,5 +1,5 @@
-.next
-node_modules
+**/.next
+**/node_modules
 out
 dist
 npm-debug.log*
@@ -7,3 +7,8 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 .DS_Store
+*.pyc
+.pytest_cache
+.venv
+__pycache__
+worktrees
