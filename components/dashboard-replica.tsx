@@ -2,11 +2,10 @@
 
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   Archive,
-  ArrowDown,
   ArrowLeft,
   ArrowRight,
   AudioLines,
@@ -22,416 +21,259 @@ import {
   Globe,
   House,
   Inbox,
+  Keyboard,
   MapPin,
   MessageCircleHeart,
-  MessageSquare,
   Paperclip,
   Phone,
   Settings,
-  Users,
+  ThumbsDown,
+  ThumbsUp,
   UserPen,
   Wrench
 } from "lucide-react";
 
-type OpportunityTabId =
-  | "jack"
-  | "role"
-  | "location"
-  | "compensation"
-  | "skills"
-  | "culture"
-  | "team";
-
-type OpportunityTone = "green" | "yellow";
-
-type FounderProfile = {
-  photoSrc: string;
-  name: string;
-  title: string;
-  credibility: string;
-  fitAngle: string;
-  linkedinHref: string;
-};
-
-type OpportunityPanelData =
-  | {
-      variant: "body";
-      body: string;
-    }
-  | {
-      variant: "bullets";
-      bullets: string[];
-    }
-  | {
-      variant: "team";
-      fitSummary: string;
-      founders: [FounderProfile, FounderProfile];
-    };
-
-type TeamPanelData = Extract<OpportunityPanelData, { variant: "team" }>;
-
-type OpportunityTab = {
-  id: OpportunityTabId;
+type JobFitCard = {
+  id: string;
   label: string;
   icon: LucideIcon;
-  panelTitle: string;
-  tone?: OpportunityTone;
-  panel: OpportunityPanelData;
+  tone: "excellent" | "good";
+  body: string;
+};
+
+type JobRoleDetails = {
+  role: string;
+  seniority: string;
+  experience: string;
+  employmentType: string;
+  technicalSkills: string;
+  keyResponsibilities: string;
+  standoutBenefits: string;
 };
 
 type JobOpportunity = {
   id: string;
   company: string;
   roleTitle: string;
+  locationLabel: string;
+  compensationLabel: string;
   postedLabel: string;
+  sourceLabel: string;
   logoSrc: string;
   logoAlt: string;
-  websiteHref: string;
   jobPostHref: string;
-  tabs: Record<OpportunityTabId, OpportunityTab>;
+  summaryBullets: string[];
+  roleDetails: JobRoleDetails;
+  fitCards: JobFitCard[];
 };
 
-const opportunityTabOrder: OpportunityTabId[] = [
-  "jack",
-  "role",
-  "location",
-  "compensation",
-  "skills",
-  "culture",
-  "team"
-];
+const jobsPanelStats = {
+  total: 50,
+  tracking: 9,
+  archived: 1,
+  visibleDots: 10,
+  displayOffset: 4
+};
 
 const jobOpportunities: JobOpportunity[] = [
   {
     id: "uplane",
     company: "Uplane",
     roleTitle: "Founding AI Engineer",
+    locationLabel: "San Francisco (Onsite)",
+    compensationLabel: "$90,000 - $110,000 (est.)",
     postedLabel: "Posted last month",
+    sourceLabel: "Web-sourced",
     logoSrc: "/uplane-logo.jpg",
     logoAlt: "Uplane logo",
-    websiteHref: "https://uplane.com/",
     jobPostHref:
       "https://jobs.ashbyhq.com/uplane/4d643fab-1e42-4f07-b28a-d3a2ec181bc5?utm_source=jackandjill",
-    tabs: {
-      jack: {
-        id: "jack",
-        label: "Jack",
-        icon: MessageSquare,
-        panelTitle: "Summary",
-        panel: {
-          variant: "bullets",
-          bullets: [
-            "Uplane builds AI for marketing budget optimization. You'd be a Founding AI Engineer solving a massive problem.",
-            "Your AI focus and bootstrapping experience are ideal for this Founding Engineer role.",
-            "Confirm SF base salary range and specific equity details for this Founding role."
-          ]
-        }
-      },
-      role: {
-        id: "role",
-        label: "Role",
+    summaryBullets: [
+      "Uplane builds AI for marketing budget optimization. You'd be a Founding AI Engineer solving a massive problem.",
+      "Your AI focus and bootstrapping experience are ideal for this Founding Engineer role.",
+      "Confirm SF base salary range and specific equity details for this Founding role."
+    ],
+    roleDetails: {
+      role: "Founding AI Engineer",
+      seniority: "Founding / early engineering hire",
+      experience: "5+ years shipping production AI or product engineering systems",
+      employmentType: "Full-time, onsite in San Francisco",
+      technicalSkills:
+        "Strong applied AI/ML intuition plus TypeScript, Node.js, PostgreSQL, and product-minded full-stack delivery.",
+      keyResponsibilities:
+        "Own the evaluation and product architecture for Uplane's core AI workflows, partner directly with the founders, and ship quickly from prototype to production.",
+      standoutBenefits:
+        "Direct founder access, meaningful early equity, and explicit relocation support if you want to be in the room with the team."
+    },
+    fitCards: [
+      {
+        id: "uplane-role",
+        label: "Excellent on role",
         icon: Briefcase,
-        panelTitle: "Excellent on role",
-        panel: {
-          variant: "body",
-          body: "Founding AI Engineer role with full ownership aligns with candidate's search for early-stage impact."
-        }
+        tone: "excellent",
+        body: "Founding ownership and fast product iteration line up cleanly with your early-stage builder search."
       },
-      location: {
-        id: "location",
-        label: "San Francisco · Onsite",
+      {
+        id: "uplane-location",
+        label: "Excellent on location",
         icon: MapPin,
-        panelTitle: "Excellent on location",
-        panel: {
-          variant: "body",
-          body: "Role is in San Francisco, a top choice location, with relocation and visa sponsorship provided."
-        }
+        tone: "excellent",
+        body: "San Francisco is a priority market, and this role is deliberately onsite for tight founder collaboration."
       },
-      compensation: {
-        id: "compensation",
-        label: "est. $90k - $110k",
+      {
+        id: "uplane-compensation",
+        label: "Good on compensation",
         icon: Banknote,
-        panelTitle: "Good on compensation",
-        panel: {
-          variant: "body",
-          body: "SF base salary range is not specified, but relocation support and visa sponsorship align with search criteria."
-        }
+        tone: "good",
+        body: "The estimated range is solid, but the exact cash-versus-equity mix still needs clarification."
       },
-      skills: {
-        id: "skills",
-        label: "Skills",
+      {
+        id: "uplane-skills",
+        label: "Excellent on skills",
         icon: Wrench,
-        panelTitle: "Excellent on skills",
-        panel: {
-          variant: "body",
-          body: "Role requires AI/ML, backend (Node.js, TS, PostgreSQL), aligning with candidate's skills and AI focus."
-        }
+        tone: "excellent",
+        body: "Applied AI, backend systems, and product shipping all map directly to the stack you've been targeting."
       },
-      culture: {
-        id: "culture",
-        label: "Culture",
+      {
+        id: "uplane-culture",
+        label: "Excellent on culture",
         icon: Building2,
-        panelTitle: "Excellent on culture",
-        panel: {
-          variant: "body",
-          body: "Early-stage (YC F25), fast-moving startup culture aligns with candidate's high-intensity preference."
-        }
-      },
-      team: {
-        id: "team",
-        label: "Team",
-        icon: Users,
-        panelTitle: "Excellent on team",
-        panel: {
-          variant: "team",
-          fitSummary:
-            "Direct access to the CEO and a deeply technical founder gives this the feel of a real builder seat, not a hired-hand role.",
-          founders: [
-            {
-              photoSrc: "/uplane-founder-a.jpg",
-              name: "Julius Korfgen",
-              title: "Co-Founder & CEO",
-              credibility:
-                "Managed 7-digit monthly ad spend as a Marketing Director of one of the fastest-growing D2C brands in Europe. Scaled a lead platform from 0 to >$10M monthly revenue in just 12 weeks.",
-              fitAngle:
-                "Well aligned with the candidate’s interest in working closely with commercially sharp founders who’ve helped scale revenue quickly before.",
-              linkedinHref: "https://www.linkedin.com/in/julius-koerfgen/"
-            },
-            {
-              photoSrc: "/uplane-founder-c.jpg",
-              name: "Lukas Vollmer",
-              title: "Founder",
-              credibility:
-                "15 years of full-stack experience and former Head of Engineering at two YC-backed companies.",
-              fitAngle:
-                "Aligns with your preference for working closely with a deeply technical founder who can push on product and engineering from day one.",
-              linkedinHref: "https://www.linkedin.com/in/lukasvollmer/"
-            }
-          ]
-        }
+        tone: "excellent",
+        body: "This reads like a founder-led, high-intensity seat where decisions happen fast and the feedback loop is short."
       }
-    }
+    ]
   },
   {
     id: "plato",
     company: "Plato",
     roleTitle: "Full-Stack Typescript Product Engineer",
+    locationLabel: "Berlin (Hybrid)",
+    compensationLabel: "£60k - £80k (est.)",
     postedLabel: "Posted last month",
+    sourceLabel: "Web-sourced",
     logoSrc: "/platoapp.jpeg",
     logoAlt: "Plato logo",
-    websiteHref: "https://www.platoapp.ai/",
     jobPostHref: "https://jobs.ashbyhq.com/platoapp",
-    tabs: {
-      jack: {
-        id: "jack",
-        label: "Jack",
-        icon: MessageSquare,
-        panelTitle: "Summary",
-        tone: "yellow",
-        panel: {
-          variant: "bullets",
-          bullets: [
-            "AI-powered wholesale platform, you'd build the core UX/UI of a category-defining SaaS product.",
-            "Full-stack TS/React experience and AI focus align with building Plato's core application.",
-            "Relocation/visa support and specific salary/equity details are not listed."
-          ]
-        }
-      },
-      role: {
-        id: "role",
-        label: "Role",
+    summaryBullets: [
+      "AI-powered wholesale platform, you'd build the core UX/UI of a category-defining SaaS product.",
+      "Full-stack TS/React experience and AI focus align with building Plato's core application.",
+      "Relocation, visa support, and exact salary/equity details are not listed."
+    ],
+    roleDetails: {
+      role: "Full-Stack Typescript Product Engineer",
+      seniority: "Early product engineering hire",
+      experience: "4+ years building commercial web products in TypeScript-heavy teams",
+      employmentType: "Full-time, hybrid in Berlin",
+      technicalSkills:
+        "TypeScript, React, PostgreSQL, and pragmatic product engineering across frontend and backend systems.",
+      keyResponsibilities:
+        "Build the customer-facing product end-to-end, sharpen the UX of a complex B2B workflow, and operate close to the founders as they define the platform.",
+      standoutBenefits:
+        "High leverage on the core product, meaningful influence on the roadmap, and exposure to a founder-led team with strong market conviction."
+    },
+    fitCards: [
+      {
+        id: "plato-role",
+        label: "Excellent on role",
         icon: Briefcase,
-        panelTitle: "Excellent on role",
-        panel: {
-          variant: "body",
-          body: "Founding Engineer role aligns perfectly with candidate's desired title and early-stage focus."
-        }
+        tone: "excellent",
+        body: "This is the kind of broad product-engineering seat where you can own user experience and architecture together."
       },
-      location: {
-        id: "location",
-        label: "Berlin · Hybrid",
+      {
+        id: "plato-location",
+        label: "Good on location",
         icon: MapPin,
-        panelTitle: "Good on location",
-        tone: "yellow",
-        panel: {
-          variant: "body",
-          body: "Berlin-based role aligns with secondary location preference; relocation and visa sponsorship are not explicitly mentioned."
-        }
+        tone: "good",
+        body: "Berlin is still in the target set, but it is a step behind London if you're optimizing for your first choice hub."
       },
-      compensation: {
-        id: "compensation",
-        label: "est. £60k - £80k",
+      {
+        id: "plato-compensation",
+        label: "Good on compensation",
         icon: Banknote,
-        panelTitle: "Borderline on compensation",
-        tone: "yellow",
-        panel: {
-          variant: "body",
-          body: "Base salary range not disclosed, equity is mentioned but not quantified."
-        }
+        tone: "good",
+        body: "The estimated band is workable, though it reads lighter than the most ambitious packages you're benchmarking against."
       },
-      skills: {
-        id: "skills",
-        label: "Skills",
+      {
+        id: "plato-skills",
+        label: "Excellent on skills",
         icon: Wrench,
-        panelTitle: "Excellent on skills",
-        panel: {
-          variant: "body",
-          body: "Role requires full-stack TypeScript/React, PostgreSQL, and systems thinking, matching candidate's stated skills and experience."
-        }
+        tone: "excellent",
+        body: "Full-stack TypeScript, systems thinking, and product craftsmanship are exactly the muscles this team appears to want."
       },
-      culture: {
-        id: "culture",
-        label: "Culture",
+      {
+        id: "plato-culture",
+        label: "Good on culture",
         icon: Building2,
-        panelTitle: "Excellent on culture",
-        panel: {
-          variant: "body",
-          body: "Early-stage (Seed/Series A implied by VC backing), demanding workload (implied by 'rocket ship', 'push hard', 'adventurous and demanding road'), and high-potential founders ('top-tier investors', 'elite investors')."
-        }
-      },
-      team: {
-        id: "team",
-        label: "Team",
-        icon: Users,
-        panelTitle: "Excellent on team",
-        panel: {
-          variant: "team",
-          fitSummary:
-            "Plato reads like a founder-led operating team with domain depth, which helps this role feel close to the real product and customer pain.",
-          founders: [
-            {
-              photoSrc: "/plato-benedikt.webp",
-              name: "Benedikt Nolte",
-              title: "Founder & CEO",
-              credibility:
-                "Comes from a wholesale family business and previously worked at McKinsey and Cherry Ventures.",
-              fitAngle:
-                "Fits your preference for working closely with a commercially grounded founder who has clear customer intuition and fundraising fluency.",
-              linkedinHref: "https://www.linkedin.com/in/benediktnolte/"
-            },
-            {
-              photoSrc: "/plato-matthias.webp",
-              name: "Matthias Heinrich",
-              title: "Founder & CPO",
-              credibility:
-                "Previously built startups at Rocket Internet and advised mid-market digitization projects at Roland Berger.",
-              fitAngle:
-                "Aligns with your interest in working on products shaped by real customer workflows rather than abstract roadmap theory.",
-              linkedinHref: "https://www.linkedin.com/in/matthiasheinrichmorales/"
-            }
-          ]
-        }
+        tone: "good",
+        body: "Founder-led and ambitious, but it looks slightly calmer and more structured than the most intense builder environments."
       }
-    }
+    ]
   },
   {
     id: "jack-and-jill",
     company: "Jack & Jill",
     roleTitle: "Founding Engineer",
+    locationLabel: "London (Onsite)",
+    compensationLabel: "£240k+ total comp",
     postedLabel: "Posted recently",
+    sourceLabel: "Company site",
     logoSrc: "/brand-logo.png",
     logoAlt: "Jack & Jill logo",
-    websiteHref: "https://jackandjill.ai/",
     jobPostHref: "https://jackandjill.ai/",
-    tabs: {
-      jack: {
-        id: "jack",
-        label: "Jack",
-        icon: MessageSquare,
-        panelTitle: "Summary",
-        panel: {
-          variant: "bullets",
-          bullets: [
-            "Jack & Jill is building AI agents for both candidates and companies, aiming to become the default infrastructure for the future labor market.",
-            "Founding Engineer role offers unusually high leverage: real product ownership, elite founders, fast growth, and strong early traction.",
-            "This is a high-intensity, high-agency environment with exceptional upside and is exactly the kind of ambitious in-person builder setup the candidate wants."
-          ]
-        }
-      },
-      role: {
-        id: "role",
-        label: "Role",
+    summaryBullets: [
+      "Jack & Jill is building AI agents for both candidates and companies, aiming to become the default infrastructure for the future labor market.",
+      "Founding Engineer offers unusually high leverage: real product ownership, elite founders, fast growth, and strong early traction.",
+      "This is a high-intensity, high-agency environment with exceptional upside and exactly the kind of ambitious in-person builder setup you want."
+    ],
+    roleDetails: {
+      role: "Founding Engineer",
+      seniority: "Founding / staff-level product builder",
+      experience: "8+ years across product engineering, startup execution, and technical leadership",
+      employmentType: "Full-time, onsite in London",
+      technicalSkills:
+        "Strong full-stack product engineering across Next.js, TypeScript, Python/FastAPI, PostgreSQL, and AI-native product iteration.",
+      keyResponsibilities:
+        "Own product architecture, ship directly with the founders, and help turn a fast-growing labor-market platform into the category-defining default.",
+      standoutBenefits:
+        "Exceptional compensation flexibility, elite founder proximity, and the pace of a company trying to win a massive market early."
+    },
+    fitCards: [
+      {
+        id: "jnj-role",
+        label: "Excellent on role",
         icon: Briefcase,
-        panelTitle: "Excellent on role",
-        panel: {
-          variant: "body",
-          body: "Founding Engineer title, deep ownership, product building at the application layer, and direct proximity to elite founders make this an exceptional fit for the candidate’s goals."
-        }
+        tone: "excellent",
+        body: "Founding ownership, application-layer product building, and direct influence on the roadmap make this unusually high leverage."
       },
-      location: {
-        id: "location",
-        label: "London · Onsite",
+      {
+        id: "jnj-location",
+        label: "Excellent on location",
         icon: MapPin,
-        panelTitle: "Excellent on location",
-        panel: {
-          variant: "body",
-          body: "Shoreditch-based, fully in-person work is a perfect match for the candidate’s preference for London and close collaboration with high-caliber builders."
-        }
+        tone: "excellent",
+        body: "London and fully onsite is the exact operating setup you described wanting for the next chapter."
       },
-      compensation: {
-        id: "compensation",
-        label: "£240k+ total comp",
+      {
+        id: "jnj-compensation",
+        label: "Excellent on compensation",
         icon: Banknote,
-        panelTitle: "Excellent on compensation",
-        panel: {
-          variant: "body",
-          body: "£240k+ total compensation with flexible cash/equity split is exceptional for a Founding Engineer role and strongly matches the candidate’s target upside."
-        }
+        tone: "excellent",
+        body: "£240k+ total comp with flexible cash-versus-equity structure is at the very top end of your stated target."
       },
-      skills: {
-        id: "skills",
-        label: "Skills",
+      {
+        id: "jnj-skills",
+        label: "Excellent on skills",
         icon: Wrench,
-        panelTitle: "Excellent on skills",
-        panel: {
-          variant: "body",
-          body: "Product-focused engineering across Next.js, TypeScript, Python/FastAPI, PostgreSQL, and fast iteration aligns extremely well with the candidate’s AI-native, full-stack, early-stage builder profile."
-        }
+        tone: "excellent",
+        body: "AI-native product execution, TypeScript-heavy shipping, and startup pragmatism are all central to the role."
       },
-      culture: {
-        id: "culture",
-        label: "Culture",
+      {
+        id: "jnj-culture",
+        label: "Excellent on culture",
         icon: Building2,
-        panelTitle: "Excellent on culture",
-        panel: {
-          variant: "body",
-          body: "Breakneck speed, high standards, founder-heavy team, in-person intensity, and ambition to redefine a massive market make this an exceptional cultural fit for the candidate."
-        }
-      },
-      team: {
-        id: "team",
-        label: "Team",
-        icon: Users,
-        panelTitle: "Excellent on team",
-        panel: {
-          variant: "team",
-          fitSummary:
-            "This is a classic 'work shoulder-to-shoulder with the founders' setup: high standards, direct feedback, and unusually strong founder-market credibility.",
-          founders: [
-            {
-              photoSrc: "/jnj-matthew.jpg",
-              name: "Matthew Wilson",
-              title: "Co-Founder",
-              credibility:
-                "3x founder. Founder/co-CEO at Omnipresent, fastest growing EF company (0 → $600m in 3 years).",
-              fitAngle:
-                "Perfectly aligns with candidates interest to work closely with repeat founders who've built fast-scaling companies before.",
-              linkedinHref: "https://www.linkedin.com/in/matthew-wilson-671a757a/"
-            },
-            {
-              photoSrc: "/jnj-saaras.jpg",
-              name: "Saaras Mehan",
-              title: "Co-Founder",
-              credibility:
-                "2x Founder. {YC, EF, Cambridge, Microsoft Research}-alum. Grew Kular.ai from $0 → $3m ARR in one year.",
-              fitAngle:
-                "Fits your preference for working closely with a technical founder who combines strong startup pedigree, fast execution, and a clear bias toward ambitious builders starting early.",
-              linkedinHref: "https://www.linkedin.com/in/saaras-mehan/"
-            }
-          ]
-        }
+        tone: "excellent",
+        body: "Breakneck speed, high standards, founder intensity, and real ambition make this one of the strongest culture matches in the set."
       }
-    }
+    ]
   }
 ];
 
@@ -592,226 +434,109 @@ function JobsSubTab({
   );
 }
 
-function JobActionLink({
-  href,
-  icon: Icon,
-  label,
-  primary = false
-}: {
-  href: string;
-  icon: LucideIcon;
-  label: string;
-  primary?: boolean;
-}) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer noopener"
-      className={cx("job-action-link", primary && "job-action-link-primary")}
-    >
-      <Icon className="job-action-link-icon" />
-      <span>{label}</span>
-    </a>
-  );
-}
-
-function OpportunityPill({
-  tab,
-  active,
-  onSelect
-}: {
-  tab: OpportunityTab;
-  active: boolean;
-  onSelect: (tabId: OpportunityTabId) => void;
-}) {
-  const Icon = tab.icon;
+function FitCard({ fitCard }: { fitCard: JobFitCard }) {
+  const Icon = fitCard.icon;
 
   return (
-    <button
-      type="button"
-      className={cx(
-        "opportunity-pill",
-        tab.tone === "yellow" && "opportunity-pill-yellow",
-        active && "opportunity-pill-active",
-        active && tab.tone === "yellow" && "opportunity-pill-active-yellow"
-      )}
-      onClick={() => onSelect(tab.id)}
-      aria-pressed={active}
-    >
-      <Icon className="opportunity-pill-icon" />
-      <span>{tab.label}</span>
-    </button>
-  );
-}
-
-function FounderCard({ founder }: { founder: FounderProfile }) {
-  return (
-    <article className="opportunity-founder-card">
-      <div className="opportunity-founder-header">
-        <Image
-          src={founder.photoSrc}
-          alt={founder.name}
-          width={52}
-          height={52}
-          className="opportunity-founder-avatar"
-        />
-        <div className="opportunity-founder-meta">
-          <h5>{founder.name}</h5>
-          <p>{founder.title}</p>
-        </div>
+    <article className={cx("job-fit-card", fitCard.tone === "good" && "job-fit-card-good")}>
+      <div className="job-fit-card-header">
+        <span className="job-fit-card-icon-wrap">
+          <Icon className="job-fit-card-icon" />
+        </span>
+        <h5 className="job-fit-card-title">{fitCard.label}</h5>
       </div>
-
-      <p className="opportunity-founder-credibility">{founder.credibility}</p>
-      <p className="opportunity-founder-fit">{founder.fitAngle}</p>
-
-      <a
-        href={founder.linkedinHref}
-        target="_blank"
-        rel="noreferrer noopener"
-        className="opportunity-founder-link"
-      >
-        <span>LinkedIn</span>
-        <ExternalLink className="opportunity-founder-link-icon" />
-      </a>
+      <p className="job-fit-card-body">{fitCard.body}</p>
     </article>
   );
 }
 
-function TeamPanel({ panel }: { panel: TeamPanelData }) {
-  return (
-    <div className="opportunity-team-stack">
-      <p className="opportunity-team-summary">{panel.fitSummary}</p>
-      <div className="opportunity-team-grid">
-        {panel.founders.map((founder) => (
-          <FounderCard key={founder.name} founder={founder} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function OpportunityPanel({ tab }: { tab: OpportunityTab }) {
-  const Icon = tab.icon;
-  const renderPanelBody = () => {
-    switch (tab.panel.variant) {
-      case "body":
-        return <p>{tab.panel.body}</p>;
-      case "bullets":
-        return (
-          <ul className="opportunity-summary-list">
-            {tab.panel.bullets.map((bullet) => (
-              <li key={bullet}>{bullet}</li>
-            ))}
-          </ul>
-        );
-      case "team":
-        return <TeamPanel panel={tab.panel} />;
-      default:
-        return null;
-    }
-  };
-
-  return (
-    <div key={tab.id} className="opportunity-panel-content">
-      <Icon className="opportunity-panel-icon" />
-      <div className="opportunity-panel-copy">
-        <h4>{tab.panelTitle}</h4>
-        {renderPanelBody()}
-      </div>
-    </div>
-  );
-}
-
 function JobCard({ job }: { job: JobOpportunity }) {
-  const [activeTab, setActiveTab] = useState<OpportunityTabId>("jack");
-  const [panelHeight, setPanelHeight] = useState<number | null>(null);
-  const panelContentRef = useRef<HTMLDivElement>(null);
-  const activeOpportunity = job.tabs[activeTab];
-
-  useLayoutEffect(() => {
-    const node = panelContentRef.current;
-
-    if (!node) {
-      return;
-    }
-
-    const updateHeight = () => {
-      setPanelHeight(node.offsetHeight);
-    };
-
-    updateHeight();
-
-    if (typeof ResizeObserver === "undefined") {
-      return;
-    }
-
-    const observer = new ResizeObserver(() => {
-      updateHeight();
-    });
-
-    observer.observe(node);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [activeTab]);
-
   return (
-    <article className="job-card opportunity-card opportunity-card-enter">
+    <article className="job-card opportunity-card-enter">
       <div className="opportunity-card-header">
         <div className="opportunity-card-heading">
-          <div className="job-logo-tile opportunity-logo-tile">
+          <div className="job-logo-tile">
             <Image
               src={job.logoSrc}
               alt={job.logoAlt}
-              width={40}
-              height={40}
+              width={56}
+              height={56}
               className="job-logo-image"
               priority
             />
           </div>
 
-          <div className="opportunity-meta">
-            <p className="opportunity-company-name">{job.company}</p>
-            <div className="opportunity-role-line">
-              <span>{job.roleTitle}</span>
-              <span className="opportunity-meta-separator">·</span>
+          <div className="job-card-meta">
+            <h3 className="job-card-title">{job.roleTitle}</h3>
+            <div className="job-primary-meta">
+              <span>{job.company}</span>
+              <span className="opportunity-meta-separator">•</span>
+              <span>{job.locationLabel}</span>
+              <span className="opportunity-meta-separator">•</span>
+              <span className="job-compensation-label">{job.compensationLabel}</span>
+            </div>
+            <div className="job-secondary-meta">
               <span>{job.postedLabel}</span>
+              <span className="opportunity-meta-separator">•</span>
+              <span className="job-source-line">
+                <Globe className="job-source-icon" />
+                <span>{job.sourceLabel}</span>
+              </span>
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="opportunity-card-actions">
-          <JobActionLink href={job.websiteHref} icon={Globe} label="Website" />
-          <JobActionLink
-            href={job.jobPostHref}
-            icon={ExternalLink}
-            label="Job Post"
-            primary
-          />
+      <div className="job-card-summary">
+        <ul className="job-summary-list">
+          {job.summaryBullets.map((bullet) => (
+            <li key={bullet}>{bullet}</li>
+          ))}
+        </ul>
+      </div>
+
+      <section className="job-detail-section">
+        <h4 className="job-section-heading">Role</h4>
+        <div className="job-role-copy">
+          <p>
+            <strong>Role:</strong> {job.roleDetails.role}
+            <br />
+            <strong>Seniority:</strong> {job.roleDetails.seniority}
+            <br />
+            <strong>Experience:</strong> {job.roleDetails.experience}
+            <br />
+            <strong>Employment Type:</strong> {job.roleDetails.employmentType}
+          </p>
+          <p>
+            <strong>Technical Skills:</strong> {job.roleDetails.technicalSkills}
+          </p>
+          <p>
+            <strong>Key Responsibilities:</strong> {job.roleDetails.keyResponsibilities}
+          </p>
+          <p>
+            <strong>Standout Benefits:</strong> {job.roleDetails.standoutBenefits}
+          </p>
         </div>
-      </div>
+      </section>
 
-      <div className="opportunity-pill-row">
-        {opportunityTabOrder.map((tabId) => (
-          <OpportunityPill
-            key={tabId}
-            tab={job.tabs[tabId]}
-            active={activeTab === tabId}
-            onSelect={setActiveTab}
-          />
-        ))}
-      </div>
-
-      <div
-        className={cx("opportunity-panel", activeOpportunity.tone === "yellow" && "opportunity-panel-yellow")}
-        style={{ height: panelHeight ? `${panelHeight}px` : "auto" }}
+      <a
+        href={job.jobPostHref}
+        target="_blank"
+        rel="noreferrer noopener"
+        className="job-post-cta"
       >
-        <div ref={panelContentRef} className="opportunity-panel-measure">
-          <OpportunityPanel key={activeTab} tab={activeOpportunity} />
+        <span>View job post</span>
+        <ExternalLink className="job-post-cta-icon" />
+      </a>
+
+      <section className="job-detail-section job-detail-section-fit">
+        <h4 className="job-section-heading">Fit</h4>
+        <div className="job-fit-stack">
+          {job.fitCards.map((fitCard) => (
+            <FitCard key={fitCard.id} fitCard={fitCard} />
+          ))}
         </div>
-      </div>
+      </section>
     </article>
   );
 }
@@ -824,7 +549,7 @@ function FooterActionButton({
 }: {
   icon: LucideIcon;
   label: string;
-  variant: "secondary" | "neutral" | "primary";
+  variant: "secondary" | "primary";
   onClick?: () => void;
 }) {
   return (
@@ -834,12 +559,35 @@ function FooterActionButton({
       className={cx(
         "footer-action-button",
         variant === "secondary" && "footer-action-button-secondary",
-        variant === "neutral" && "footer-action-button-neutral",
         variant === "primary" && "footer-action-button-primary"
       )}
     >
       <Icon className="footer-action-icon" />
       <span>{label}</span>
+    </button>
+  );
+}
+
+function JobsEdgeArrow({
+  direction,
+  onClick
+}: {
+  direction: "previous" | "next";
+  onClick?: () => void;
+}) {
+  const Icon = direction === "previous" ? ArrowLeft : ArrowRight;
+
+  return (
+    <button
+      type="button"
+      aria-label={direction === "previous" ? "Previous job" : "Next job"}
+      onClick={onClick}
+      className={cx(
+        "jobs-edge-arrow",
+        direction === "previous" ? "jobs-edge-arrow-left" : "jobs-edge-arrow-right"
+      )}
+    >
+      <Icon className="jobs-edge-arrow-icon" />
     </button>
   );
 }
@@ -855,9 +603,65 @@ export function DashboardReplica() {
     }
   }, []);
 
-  const advanceJobCard = () => {
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+
+      if (event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setCurrentJobIndex(
+          (currentIndex) =>
+            (currentIndex - 1 + jobOpportunities.length) % jobOpportunities.length
+        );
+        return;
+      }
+
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setCurrentJobIndex((currentIndex) => (currentIndex + 1) % jobOpportunities.length);
+        return;
+      }
+
+      if (event.key.toLowerCase() === "s" || event.key.toLowerCase() === "t") {
+        event.preventDefault();
+        setCurrentJobIndex((currentIndex) => (currentIndex + 1) % jobOpportunities.length);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  const goToNextJob = () => {
     setCurrentJobIndex((currentIndex) => (currentIndex + 1) % jobOpportunities.length);
   };
+
+  const goToPreviousJob = () => {
+    setCurrentJobIndex(
+      (currentIndex) => (currentIndex - 1 + jobOpportunities.length) % jobOpportunities.length
+    );
+  };
+
+  const visibleDotCount = Math.min(jobsPanelStats.visibleDots, jobsPanelStats.total);
+  const overflowDotCount = Math.max(0, jobsPanelStats.total - visibleDotCount);
+  const currentDisplayPosition = jobsPanelStats.displayOffset + currentJobIndex;
+  const activeDotIndex = (currentDisplayPosition - 1) % visibleDotCount;
 
   return (
     <div className="dashboard-shell">
@@ -988,7 +792,7 @@ export function DashboardReplica() {
         <section className="jobs-panel">
           <div className="jobs-panel-topnav">
             <SectionTab icon={House} label="Home" hideLabelOnSmall />
-            <SectionTab icon={Inbox} label="Jobs" active count="36" />
+            <SectionTab icon={Inbox} label="Jobs" active count={String(jobsPanelStats.total)} />
             <SectionTab icon={UserPen} label="Profile" />
             <SectionTab icon={Briefcase} label="Jack's Brief" />
           </div>
@@ -996,51 +800,72 @@ export function DashboardReplica() {
           <div className="jobs-surface">
             <div className="jobs-surface-header">
               <div className="jobs-subtabs">
-                <JobsSubTab icon={Inbox} label="New" count="36" active />
-                <JobsSubTab icon={Eye} label="Tracking" count="9" />
-                <JobsSubTab icon={Archive} label="Archived" count="1" />
+                <JobsSubTab icon={Inbox} label="New" count={String(jobsPanelStats.total)} active />
+                <JobsSubTab icon={Eye} label="Tracking" count={String(jobsPanelStats.tracking)} />
+                <JobsSubTab icon={Archive} label="Archived" count={String(jobsPanelStats.archived)} />
               </div>
 
               <div className="jobs-counter-wrap">
                 <div className="jobs-dots">
-                  {Array.from({ length: 10 }).map((_, index) => (
+                  {Array.from({ length: visibleDotCount }).map((_, index) => (
                     <span
                       key={index}
-                      className={cx("jobs-dot", index === currentJobIndex && "jobs-dot-active")}
+                      className={cx("jobs-dot", index === activeDotIndex && "jobs-dot-active")}
                     />
                   ))}
-                  <span className="jobs-plus-count">+26</span>
+                  {overflowDotCount > 0 ? (
+                    <span className="jobs-plus-count">+{overflowDotCount}</span>
+                  ) : null}
                 </div>
-                <span className="jobs-total-count">{currentJobIndex + 1} of 36</span>
+                <span className="jobs-total-count">
+                  {currentDisplayPosition} of {jobsPanelStats.total}
+                </span>
               </div>
             </div>
 
             <div className="jobs-surface-body">
               <div className="jobs-card-stage">
+                <JobsEdgeArrow direction="previous" onClick={goToPreviousJob} />
                 <JobCard key={activeJob.id} job={activeJob} />
+                <JobsEdgeArrow direction="next" onClick={goToNextJob} />
               </div>
             </div>
 
             <footer className="jobs-surface-footer">
               <div className="jobs-footer-actions">
                 <FooterActionButton
-                  icon={ArrowLeft}
+                  icon={ThumbsDown}
                   label="Not for me"
                   variant="secondary"
-                  onClick={advanceJobCard}
+                  onClick={goToNextJob}
                 />
                 <FooterActionButton
-                  icon={ArrowDown}
-                  label="Skip"
-                  variant="neutral"
-                  onClick={advanceJobCard}
-                />
-                <FooterActionButton
-                  icon={ArrowRight}
-                  label="Interested"
+                  icon={ThumbsUp}
+                  label="Track"
                   variant="primary"
-                  onClick={advanceJobCard}
+                  onClick={goToNextJob}
                 />
+              </div>
+              <div className="jobs-footer-shortcuts">
+                <div className="shortcut-heading">
+                  <Keyboard className="shortcut-keyboard-icon" />
+                  <span>Shortcuts:</span>
+                </div>
+                <div className="shortcut-group">
+                  <span className="shortcut-key-pair">
+                    <span className="shortcut-pill">←</span>
+                    <span className="shortcut-pill">→</span>
+                  </span>
+                  <span>Navigate</span>
+                </div>
+                <div className="shortcut-group">
+                  <span className="shortcut-pill">S</span>
+                  <span>Not for me</span>
+                </div>
+                <div className="shortcut-group">
+                  <span className="shortcut-pill">T</span>
+                  <span>Track</span>
+                </div>
               </div>
             </footer>
           </div>
